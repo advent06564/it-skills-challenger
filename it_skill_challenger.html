@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Skill Challenger</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 1.5rem; }
+  .app { max-width: 640px; width: 100%; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 1.25rem; margin-bottom: 12px; }
+  .tag { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 99px; font-weight: 500; margin: 3px; cursor: pointer; transition: all 0.15s; }
+  .tag.selected { background: #dbeafe; color: #1e40af; border: 1.5px solid #93c5fd; }
+  .tag.unselected { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+  .tag.unselected:hover { background: #e5e7eb; color: #374151; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  h2 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+  h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  p { font-size: 14px; color: #6b7280; line-height: 1.6; }
+  .label { font-size: 12px; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .btn { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 500; cursor: pointer; color: #374151; transition: all 0.15s; }
+  .btn:hover { background: #f9fafb; border-color: #9ca3af; }
+  .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: transparent; border: 1px solid #d1d5db; }
+  .progress-bar { height: 6px; background: #f3f4f6; border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: #2563eb; border-radius: 99px; transition: width 0.4s ease; }
+  .answer-btn { width: 100%; text-align: left; padding: 13px 16px; margin-bottom: 8px; border-radius: 10px; border: 1px solid #e5e7eb; background: #fff; cursor: pointer; font-size: 14px; color: #374151; line-height: 1.5; transition: all 0.15s; }
+  .answer-btn:hover:not(:disabled) { border-color: #93c5fd; background: #eff6ff; }
+  .answer-btn.correct { border-color: #059669; background: #d1fae5; color: #064e3b; font-weight: 500; }
+  .answer-btn.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+  .answer-btn.reveal { border-color: #059669; background: #d1fae5; color: #064e3b; }
+  .explanation { background: #eff6ff; border-left: 3px solid #2563eb; border-radius: 0 10px 10px 0; padding: 14px 16px; margin-top: 14px; }
+  .explanation strong { font-size: 13px; color: #1e40af; display: block; margin-bottom: 6px; }
+  .explanation p { color: #1e3a8a; font-size: 14px; }
+  .example-box { background: #dbeafe; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 13px; color: #1e40af; font-family: monospace; line-height: 1.5; }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 600; }
+  .badge-cat { background: #f3f4f6; color: #6b7280; }
+  .badge-diff-beginner { background: #d1fae5; color: #065f46; }
+  .badge-diff-intermediate { background: #fef3c7; color: #92400e; }
+  .badge-diff-advanced { background: #fee2e2; color: #991b1b; }
+  .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.5rem 0; }
+  .score-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem; text-align: center; }
+  .score-card .num { font-size: 28px; font-weight: 600; color: #1a1a1a; }
+  .score-card .lbl { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-card { cursor: pointer; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1rem; background: #fff; transition: border-color 0.15s; }
+  .mode-card:hover { border-color: #93c5fd; }
+  .mode-card.selected { border: 2px solid #2563eb; }
+  .mode-icon { font-size: 22px; margin-bottom: 6px; }
+  .lvl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lvl-card { cursor: pointer; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0.85rem; background: #fff; transition: all 0.15s; text-align: center; }
+  .lvl-card:hover { border-color: #93c5fd; }
+  .lvl-card.selected { border: 2px solid #2563eb; background: #eff6ff; }
+  .divider { border: none; border-top: 1px solid #e5e7eb; margin: 1.25rem 0; }
+  .flex-row { display: flex; gap: 8px; }
+  .flex-row .btn { flex: 1; }
+  .streak-badge { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #6b7280; margin-left: auto; }
+  .q-counter { font-size: 13px; color: #6b7280; }
+  .result-icon { font-size: 40px; text-align: center; margin-bottom: 8px; }
+  .header-area { margin-bottom: 1.5rem; }
+  .setup-step { font-size: 12px; color: #6b7280; font-weight: 500; margin-bottom: 8px; }
+  textarea { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SETUP SCREEN -->
+  <div id="screen-setup" class="screen active">
+    <div class="header-area">
+      <h1>IT Skill Challenger</h1>
+      <p style="color:#6b7280; margin-top:4px;">Adaptive quizzes that match your field and pace — built for interviews and staying sharp.</p>
+    </div>
+
+    <div class="card">
+      <div class="setup-step">STEP 1 — Choose your focus areas (pick any, or skip for all)</div>
+      <div id="field-tags">
+        <span class="tag unselected" onclick="toggleField(this,'Networking')">🌐 Networking</span>
+        <span class="tag unselected" onclick="toggleField(this,'Cloud & DevOps')">☁️ Cloud & DevOps</span>
+        <span class="tag unselected" onclick="toggleField(this,'Cybersecurity')">🔒 Cybersecurity</span>
+        <span class="tag unselected" onclick="toggleField(this,'Programming')">💻 Programming</span>
+        <span class="tag unselected" onclick="toggleField(this,'Databases')">🗄️ Databases</span>
+        <span class="tag unselected" onclick="toggleField(this,'Systems Admin')">⚙️ Systems Admin</span>
+        <span class="tag unselected" onclick="toggleField(this,'AI & ML')">🤖 AI & ML</span>
+        <span class="tag unselected" onclick="toggleField(this,'Help Desk')">🎧 Help Desk</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="setup-step">STEP 2 — Learning mode</div>
+      <div class="mode-grid">
+        <div class="mode-card selected" id="mode-interview" onclick="selectMode('interview')">
+          <div class="mode-icon">🎤</div>
+          <h3>Interview Drill</h3>
+          <p style="font-size:12px;">Fast-paced Q&A. Explanations only when you miss.</p>
+        </div>
+        <div class="mode-card" id="mode-deep" onclick="selectMode('deep')">
+          <div class="mode-icon">📖</div>
+          <h3>Deep Learn</h3>
+          <p style="font-size:12px;">Every answer includes a plain-English breakdown.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="setup-step">STEP 3 — Starting difficulty</div>
+      <div class="lvl-grid">
+        <div class="lvl-card selected" id="lvl-beginner" onclick="selectLevel('beginner')">
+          <div style="font-size:20px; margin-bottom:4px;">🌱</div>
+          <h3 style="color:#059669; font-size:13px;">Beginner</h3>
+          <p style="font-size:11px;">New to IT</p>
+        </div>
+        <div class="lvl-card" id="lvl-intermediate" onclick="selectLevel('intermediate')">
+          <div style="font-size:20px; margin-bottom:4px;">⚡</div>
+          <h3 style="color:#d97706; font-size:13px;">Intermediate</h3>
+          <p style="font-size:11px;">Some experience</p>
+        </div>
+        <div class="lvl-card" id="lvl-advanced" onclick="selectLevel('advanced')">
+          <div style="font-size:20px; margin-bottom:4px;">🔥</div>
+          <h3 style="color:#dc2626; font-size:13px;">Advanced</h3>
+          <p style="font-size:11px;">Pro level</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="startChallenge()">Start Challenge →</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="meta-row">
+      <span class="badge badge-cat" id="q-category">Networking</span>
+      <span class="badge" id="q-difficulty">Beginner</span>
+      <div style="flex:1"></div>
+      <span class="streak-badge">🔥 <span id="streak-count">0</span></span>
+      <span class="q-counter" id="q-counter">Q 1/10</span>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <p id="q-text" style="font-size:15px; color:#1a1a1a; line-height:1.65;"></p>
+    </div>
+    <div id="answers-container"></div>
+    <div id="explanation-block" style="display:none;">
+      <div class="explanation">
+        <strong>Plain English explanation</strong>
+        <p id="exp-text"></p>
+        <div class="example-box" id="exp-example" style="display:none;"></div>
+      </div>
+      <div class="flex-row" style="margin-top:12px;">
+        <button class="btn btn-outline" id="btn-explain-more" onclick="explainMore()" style="flex:1">Dig deeper ↗</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" style="flex:1">Next question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="screen">
+    <div class="card" style="text-align:center; padding:2rem;">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <h2 id="result-title">Challenge complete!</h2>
+      <p id="result-subtitle" style="margin-top:6px;"></p>
+    </div>
+    <div class="score-grid">
+      <div class="score-card"><div class="num" id="res-correct">0</div><div class="lbl">Correct</div></div>
+      <div class="score-card"><div class="num" id="res-pct">0%</div><div class="lbl">Score</div></div>
+      <div class="score-card"><div class="num" id="res-streak">0</div><div class="lbl">Best streak</div></div>
+    </div>
+    <div class="card" id="res-topic-insight"></div>
+    <div class="flex-row" style="margin-bottom:10px;">
+      <button class="btn btn-outline" onclick="restartSame()" style="flex:1">Retry same topics</button>
+      <button class="btn btn-primary" onclick="goSetup()" style="flex:1">New challenge →</button>
+    </div>
+    <div id="study-guide-area" style="margin-top:8px; padding:1rem; background:#eff6ff; border-radius:10px; font-size:13px; color:#1e3a8a; display:none;"></div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = {
+  "Networking": {
+    beginner: [
+      { q: "What does IP stand for, and what is it used for?", a: ["Internet Protocol — the addressing system for devices on a network","Internet Power — how devices get electricity","Information Packet — the name for data chunks","Intranet Program — a private web browser"], correct: 0, exp: "IP (Internet Protocol) is like a postal address system for the internet. Every device on a network gets an IP address so data knows exactly where to go and come from.", ex: "Your laptop might have IP 192.168.1.5. Routers use this to send data to the right place, just like a delivery driver uses your home address." },
+      { q: "What is the purpose of a router in a network?", a: ["It connects different networks and directs traffic between them","It boosts Wi-Fi signal strength only","It stores website files locally","It encrypts all your passwords"], correct: 0, exp: "A router is the traffic cop of your network. It reads IP addresses and decides the best path for data to travel — whether that's to another device on your local network or out to the internet.", ex: "Your home router connects your local devices (192.168.x.x) to the internet (your public IP), forwarding traffic in both directions." },
+      { q: "What is the difference between TCP and UDP?", a: ["TCP guarantees delivery; UDP is faster but doesn't guarantee delivery","TCP is wireless; UDP is wired","TCP is for video; UDP is for web pages","They are exactly the same protocol"], correct: 0, exp: "TCP is like certified mail — it confirms every packet arrived and retransmits if something is missing. UDP is like a postcard — faster, but no confirmation and no resending.", ex: "Video calls use UDP (a dropped frame is better than a pause). Online banking uses TCP (every transaction byte must arrive correctly)." },
+      { q: "What does DNS stand for and what does it do?", a: ["Domain Name System — translates domain names like google.com into IP addresses","Data Network Security — encrypts web traffic","Dynamic Network Server — assigns IP addresses to devices","Direct Name Service — routes traffic to the nearest server"], correct: 0, exp: "DNS is the internet's phone book. You type 'google.com' and DNS looks up the actual IP address so your browser can connect. Without it, you'd need to memorize numbers instead of names.", ex: "Typing google.com → DNS returns 142.250.80.46 → your browser connects to that IP. Happens in milliseconds, invisibly." },
+    ],
+    intermediate: [
+      { q: "What is a subnet mask and what does /24 mean?", a: ["It defines the network portion of an IP; /24 means the first 24 bits are the network (255.255.255.0)","It blocks malicious IPs; /24 blocks 24 threats per hour","It is the router's MAC address in CIDR notation","It means the network has exactly 24 total devices"], correct: 0, exp: "A subnet mask splits an IP address into the network part and the host part. /24 means 255.255.255.0, leaving 8 bits for hosts — that's 254 usable IP addresses.", ex: "192.168.1.0/24 gives you hosts 192.168.1.1 through 192.168.1.254 on the same network segment." },
+      { q: "What happens during a TCP three-way handshake?", a: ["SYN → SYN-ACK → ACK (client initiates, server responds, client confirms)","ACK → SYN → FIN (server starts, client agrees, connection closes)","PING → PONG → SEND (latency test before data transfer)","AUTH → VERIFY → CONNECT (authentication sequence)"], correct: 0, exp: "The three-way handshake establishes a reliable connection before any data is sent. Think of it as: 'Can you hear me?' → 'Yes, can you hear me?' → 'Yes — let's talk!'", ex: "Every HTTPS website visit starts with this handshake before any HTML is transferred. You can see it in Wireshark as 3 packets." },
+      { q: "What is NAT (Network Address Translation) and why is it needed?", a: ["NAT maps private IP addresses to a public IP, allowing many devices to share one internet connection","NAT is a security protocol that encrypts internal network traffic","NAT is a DNS caching mechanism to speed up name resolution","NAT assigns IP addresses to new devices joining a network"], correct: 0, exp: "There aren't enough public IPv4 addresses for every device. NAT lets your router use one public IP while all your home devices use private IPs (192.168.x.x). The router tracks which internal device requested what.", ex: "Your 10 home devices all appear as one IP to the internet. Your router keeps a table matching each external connection back to the right internal device." },
+    ],
+    advanced: [
+      { q: "What is BGP and why is it critical to the internet?", a: ["Border Gateway Protocol — routes traffic between autonomous systems (ISPs) across the global internet","Basic Gateway Protocol — controls home router firmware updates automatically","Bandwidth Growth Protocol — manages ISP speed scaling dynamically","Binary Gateway Process — encrypts inter-datacenter traffic securely"], correct: 0, exp: "BGP is the routing protocol ISPs use to share routing information with each other. It's how the internet decides which path data takes across dozens of different networks globally.", ex: "When AT&T needs to deliver data to a Deutsche Telekom customer in Germany, BGP tables determine the path through intermediate autonomous systems." },
+      { q: "What is OSPF and how does it differ from RIP?", a: ["OSPF uses link-state routing (complete topology map, faster convergence); RIP uses distance-vector (hop count only, slower convergence)","OSPF is for WAN links; RIP is for LAN segments only","OSPF is a Cisco proprietary protocol; RIP is an open standard","OSPF is newer and always replaces RIP in all environments"], correct: 0, exp: "OSPF builds a complete map of the network and calculates shortest paths using Dijkstra's algorithm. RIP just counts hops and stops at 15, making it unsuitable for large networks.", ex: "A large enterprise uses OSPF because it converges in seconds after a link failure. RIP might take minutes and can't handle networks larger than 15 hops." },
+    ]
+  },
+  "Cybersecurity": {
+    beginner: [
+      { q: "What is phishing?", a: ["A social engineering attack that tricks users into revealing credentials via fake emails or sites","A type of network scan that maps open ports on servers","A method to speed up internet connections using caching","An encryption algorithm used in HTTPS connections"], correct: 0, exp: "Phishing is digital trickery — attackers impersonate trusted sources (banks, employers, services) to steal passwords, credit cards, or other sensitive data.", ex: "An email claiming to be from 'PayPal Security' asking you to verify your account at paypa1.com (note the 1) is a classic phishing attack." },
+      { q: "What does MFA (Multi-Factor Authentication) protect against?", a: ["Stolen passwords — even if someone has your password, they still need a second factor to log in","Malware automatically — it scans files during authentication","DDoS attacks — it limits the number of login attempts per second","All cyber threats — it is a complete security solution"], correct: 0, exp: "MFA adds a second lock on the door. Even if a hacker steals your password through a data breach or phishing, they'd also need your phone, fingerprint, or hardware token.", ex: "Logging into Gmail with your password + a 6-digit text code is MFA. Stealing the password alone isn't enough for the attacker." },
+      { q: "What is malware?", a: ["Malicious software designed to damage, disrupt, or gain unauthorized access to systems","A type of hardware defect causing system crashes","A legitimate system optimization tool that runs in the background","A network protocol for remote desktop connections"], correct: 0, exp: "Malware is an umbrella term for any software with malicious intent — it includes viruses, ransomware, spyware, trojans, and worms.", ex: "Ransomware (a type of malware) encrypts your files and demands payment for the key. WannaCry infected 200,000+ computers in 2017 using this method." },
+    ],
+    intermediate: [
+      { q: "What is the difference between symmetric and asymmetric encryption?", a: ["Symmetric uses one shared key for encrypt/decrypt; asymmetric uses a public/private key pair","Symmetric is older and always weaker; asymmetric is always more secure","Symmetric is for hardware security modules; asymmetric is for software only","They differ only in key length, not in fundamental structure"], correct: 0, exp: "Symmetric encryption is a shared secret (one key, like a house key). Asymmetric uses a padlock anyone can close (public key) but only you can open (private key).", ex: "AES is symmetric — used for bulk data encryption (fast). RSA is asymmetric — used in HTTPS handshakes to safely exchange the AES key (slower but solves the key-sharing problem)." },
+      { q: "What is a SQL injection attack?", a: ["Inserting malicious SQL code into an input field to manipulate or extract data from the database","Overloading a database server with SQL queries to crash it","A virus that specifically targets Microsoft SQL Server installations","Brute-forcing database admin passwords using automated tools"], correct: 0, exp: "If a login form isn't sanitized, attackers can type SQL code instead of a username to trick the database into revealing all data, bypassing authentication, or deleting records.", ex: "Typing `' OR 1=1 --` in a username field exploits a vulnerability to make the query always true, potentially logging in without a valid password." },
+    ],
+    advanced: [
+      { q: "What is the MITRE ATT&CK framework used for?", a: ["A knowledge base of adversary tactics and techniques used to map, detect, and defend against real-world attacks","A compliance checklist specifically for SOC 2 Type II certification audits","An open-source SIEM platform for log aggregation and analysis","A firewall rule standardization framework for enterprise networks"], correct: 0, exp: "ATT&CK documents how real threat actors actually operate — their playbooks, grouped into tactics (why) and techniques (how). Blue teams use it to find gaps; red teams use it to plan realistic simulations.", ex: "A security team maps a ransomware group's behavior to ATT&CK technique T1486 (Data Encrypted for Impact) and T1071 (Application Layer Protocol for C2) to build targeted detections." },
+      { q: "What is the difference between a vulnerability, an exploit, and a payload?", a: ["Vulnerability = the weakness; exploit = code that takes advantage of it; payload = what runs after exploitation","They are synonyms used interchangeably in penetration testing","Vulnerability is the attack; exploit is the defense; payload is the log entry","Exploits exist only in theory; payloads and vulnerabilities are what matter in practice"], correct: 0, exp: "Think of a lock picking analogy: the vulnerability is the weak lock design, the exploit is the lock pick technique, and the payload is what you do once the door is open (install ransomware, exfiltrate data, etc.).", ex: "CVE-2021-44228 (Log4Shell) was the vulnerability. The JNDI injection string was the exploit. A cryptominer or reverse shell was the payload." },
+    ]
+  },
+  "Cloud & DevOps": {
+    beginner: [
+      { q: "What is the main advantage of cloud computing over on-premise servers?", a: ["Pay-as-you-go scaling — you only pay for what you use and scale up or down instantly","Cloud is always faster than dedicated on-premise hardware","Cloud providers legally own your data permanently under their terms","Cloud completely eliminates all security concerns and responsibilities"], correct: 0, exp: "Cloud computing is like renting vs. owning. You don't buy hardware upfront — you rent compute power and pay for what you use, scaling with demand.", ex: "A startup can launch on $50/month of AWS, then scale to $50,000/month overnight if they go viral. No hardware purchase, no lead time, no wasted capacity." },
+      { q: "What is a container (like Docker)?", a: ["A lightweight, portable package that bundles an app with everything it needs to run consistently anywhere","A virtual machine that includes a full operating system and hypervisor layer","A type of database specifically for storing application state in the cloud","A CI/CD pipeline tool for automated testing and deployment workflows"], correct: 0, exp: "A container is like a standardized shipping container for software — it includes the app, its runtime, libraries, and dependencies. It runs identically whether on your laptop, staging, or production.", ex: "A Docker container for a Node.js app includes Node, all npm packages, and your code. 'Works on my machine' becomes a solved problem." },
+    ],
+    intermediate: [
+      { q: "What is the difference between IaaS, PaaS, and SaaS?", a: ["IaaS = raw infrastructure (VMs, storage); PaaS = managed platform (just deploy code); SaaS = finished software (just use the app)","They are different pricing tiers from the same cloud vendor offering the same capabilities","IaaS is open source; PaaS requires a paid license; SaaS is always freemium","IaaS is for enterprises only; PaaS and SaaS are for small businesses and startups"], correct: 0, exp: "It's a spectrum of who manages what. IaaS: you manage everything from the OS up. PaaS: provider manages OS and runtime, you manage your app. SaaS: provider manages everything, you just use it.", ex: "AWS EC2 = IaaS. Heroku = PaaS (git push to deploy, no server management). Gmail = SaaS (just log in and use it)." },
+      { q: "What is CI/CD and why does it matter?", a: ["Continuous Integration / Continuous Delivery — automatically building, testing, and deploying code changes to reduce errors and release faster","Centralized Infrastructure / Cloud Deployment — a strategy for migrating servers to the cloud","Code Inspection / Configuration Deployment — a security audit process for production systems","Container Integration / Container Delivery — a Docker-specific release pipeline standard"], correct: 0, exp: "CI ensures every code change is automatically built and tested. CD automatically deploys passing builds. Together they replace slow, error-prone manual releases with a reliable, fast pipeline.", ex: "A developer pushes code → GitHub Actions runs 500 unit tests → if all pass, the new version is deployed to production within 10 minutes automatically." },
+    ],
+    advanced: [
+      { q: "What problem does Kubernetes solve that Docker alone does not?", a: ["Orchestration at scale — scheduling, self-healing, load balancing, and rolling updates across many containers on many hosts","Container image building and private registry management for enterprise teams","Networking between containers running on a single host machine","Security scanning of container images for known vulnerabilities"], correct: 0, exp: "Docker runs a container. Kubernetes manages fleets of containers — deciding where they run across many servers, restarting failed ones, distributing traffic, and deploying updates with zero downtime.", ex: "Docker runs 1 container. Kubernetes runs 500 containers across 20 servers, restarts any that crash within seconds, autoscales based on traffic, and rolls out updates without downtime." },
+    ]
+  },
+  "Databases": {
+    beginner: [
+      { q: "What is the difference between SQL and NoSQL databases?", a: ["SQL stores structured data in tables with fixed schemas; NoSQL stores flexible data in various formats (documents, key-value, graphs)","SQL is an older technology and NoSQL is always the better modern choice","SQL is only suitable for small datasets; NoSQL is required for anything over 1GB","They use different query languages but store data in an identical underlying structure"], correct: 0, exp: "SQL databases are like spreadsheets — rigid rows and columns, perfect for structured relational data. NoSQL is like a filing cabinet — flexible, different shapes per document, great for varied or rapidly changing data.", ex: "MySQL (SQL) stores customer orders in normalized tables with foreign keys. MongoDB (NoSQL) stores product catalogs as flexible JSON with nested arrays." },
+      { q: "What is a primary key in a relational database?", a: ["A unique identifier for each row in a table that cannot be null or duplicated","The first column in any database table regardless of its values","A password that protects access to a specific database table","The column with the highest performance index applied to it"], correct: 0, exp: "A primary key uniquely identifies each record. Think of it as a social security number for your data rows — no two rows can share one, and it can never be empty.", ex: "A Users table with columns (user_id, name, email) would use user_id as the primary key — it's unique per user and never changes." },
+    ],
+    intermediate: [
+      { q: "What does ACID stand for in database transactions?", a: ["Atomicity, Consistency, Isolation, Durability — properties guaranteeing reliable transactions","Authentication, Compression, Indexing, Distribution — database optimization properties","Availability, Concurrency, Integrity, Delivery — distributed database guarantees","Automated, Cached, Isolated, Deployed — cloud database architecture principles"], correct: 0, exp: "ACID ensures database transactions are trustworthy. A bank transfer: it must be all-or-nothing (Atomic), leave data correct (Consistent), not interfere with other transactions (Isolated), and survive crashes (Durable).", ex: "If a bank transfer fails mid-way, ACID atomicity rolls it back completely — money doesn't disappear from your account without landing in the recipient's." },
+    ],
+    advanced: [
+      { q: "What is the CAP theorem and what trade-off does it describe?", a: ["A distributed system can guarantee only 2 of 3: Consistency, Availability, and Partition tolerance","CAP is a database caching strategy for optimizing high-read workloads across replicas","It describes the relationship between CPU, memory, and storage limits in database servers","CAP governs authentication methods in multi-region cloud database deployments"], correct: 0, exp: "In a distributed system, network partitions will happen. When they do, you must choose: stay Consistent (all nodes show the same data) or stay Available (always respond, possibly with stale data).", ex: "A banking system (needs consistency) might go offline during a partition rather than show wrong balances. A social media feed (prefers availability) shows slightly stale posts instead of an error page." },
+    ]
+  },
+  "Programming": {
+    beginner: [
+      { q: "What is the difference between a compiled and an interpreted language?", a: ["Compiled: translated to machine code before running (faster execution); interpreted: translated line-by-line at runtime (more flexible)","Compiled languages are harder to learn; interpreted languages are always easier for beginners","Compiled = desktop applications only; interpreted = web applications only","They differ only in syntax and naming conventions, not in how they execute"], correct: 0, exp: "Compiled: the entire recipe is translated before cooking starts — fast but requires a build step. Interpreted: a translator reads and acts on each instruction while cooking — flexible but generally slower.", ex: "C and Go are compiled (fast, native executables). Python and JavaScript are interpreted (great for scripting and web, slower per-operation)." },
+      { q: "What is a function (or method) in programming?", a: ["A reusable block of code that performs a specific task and can be called multiple times","A variable that stores multiple values in a sequential list","A rule that defines how two objects in a database relate to each other","A file format for storing configuration settings in an application"], correct: 0, exp: "A function is like a recipe card — you write it once and reuse it whenever you need it. It takes inputs (parameters), does something, and optionally returns an output.", ex: "A function `calculateTax(price, rate)` can be called anywhere in your app — write the logic once, use it a thousand times, and fix bugs in one place." },
+    ],
+    intermediate: [
+      { q: "What is the difference between a stack and a heap in memory management?", a: ["Stack: fast, automatic cleanup (local variables, function calls); Heap: larger, manually managed (dynamically allocated objects)","Stack stores integers only; heap stores strings, arrays, and objects","Stack is used by the frontend; heap is used by the backend in web applications","Stack and heap are just different names for RAM and SSD storage respectively"], correct: 0, exp: "Stack is like a pile of cafeteria trays — fast to add/remove, automatically cleaned when a function returns. Heap is the warehouse — larger and flexible, but your code is responsible for cleanup.", ex: "A function's local `int x = 5` lives on the stack (freed on return). An object created with `new` in Java lives on the heap until the garbage collector reclaims it." },
+    ],
+    advanced: [
+      { q: "What is the time complexity of binary search, and why?", a: ["O(log n) — each step halves the search space, so doubling the data only adds one more comparison step","O(n) — it must check every element in the worst case scenario","O(n²) — it compares every element against every other element systematically","O(1) — it always finds the target in a constant number of steps regardless of input size"], correct: 0, exp: "Binary search works on sorted data by cutting the search space in half each step. 1 billion elements takes only ~30 comparisons. Doubling to 2 billion only adds 1 more step.", ex: "Dictionary lookup: open to the middle, decide if your word is before or after, repeat. That's O(log n) in action — 50,000 words takes at most 16 comparisons." },
+    ]
+  },
+  "Systems Admin": {
+    beginner: [
+      { q: "What is the purpose of a firewall?", a: ["To monitor and control incoming/outgoing network traffic based on predefined security rules","To speed up internet connections by caching frequently accessed web pages","To automatically back up data to cloud storage on a schedule","To detect and remove viruses from files on the local system"], correct: 0, exp: "A firewall is the security guard for your network — it checks every connection request against your rules and decides whether to allow or block it.", ex: "A firewall rule 'block all inbound TCP traffic on port 23 (Telnet)' prevents unencrypted remote login attempts before they reach your servers." },
+      { q: "What does DHCP do?", a: ["Automatically assigns IP addresses, subnet masks, gateways, and DNS servers to devices on a network","Encrypts all network traffic between devices using shared keys","Translates domain names like google.com into IP addresses","Provides a secure tunnel for remote access to a private network"], correct: 0, exp: "DHCP is the automatic IP address dispenser. When your phone joins a Wi-Fi network, DHCP hands it an IP address, tells it the gateway, and configures DNS — all in seconds without manual setup.", ex: "Without DHCP you'd manually type an IP, subnet mask, gateway, and DNS into every single device. DHCP eliminates that." },
+    ],
+    intermediate: [
+      { q: "What is the difference between a process and a thread?", a: ["A process is an independent running program with its own memory; a thread is a lighter unit within a process sharing the same memory","A process runs on the CPU; a thread runs on the GPU for parallel workloads","Processes are managed by the OS; threads are managed solely by the application runtime","Threads are slower and less efficient than processes; processes are always preferred"], correct: 0, exp: "A process is like a restaurant — its own building, kitchen, and staff. Threads are the waiters inside — they share the kitchen (memory) and can work simultaneously.", ex: "Your browser is one process. Each tab might be a thread or sub-process sharing browser memory. Crashing one tab doesn't crash the whole browser because of process isolation." },
+    ],
+    advanced: [
+      { q: "What is the difference between a hard link and a symbolic (soft) link in Linux?", a: ["Hard link: direct reference to the inode (survives original deletion); symlink: pointer to the filename (breaks if the original is deleted)","Hard links work across different filesystems; symlinks only work within the same filesystem","Hard links are for directories; symlinks are specifically for files only","They are functionally identical — just different syntax options in the ln command"], correct: 0, exp: "An inode is the actual data on disk. A hard link is another directory entry pointing to that same inode — delete the original filename, data still exists. A symlink points to a filename — delete the target, the symlink points to nothing.", ex: "`ln /etc/hosts /tmp/hard` survives deletion of /etc/hosts (inode still has 1+ reference). `ln -s /etc/hosts /tmp/soft` breaks if /etc/hosts is removed." },
+    ]
+  },
+  "AI & ML": {
+    beginner: [
+      { q: "What is the difference between supervised and unsupervised learning?", a: ["Supervised learning uses labeled training data; unsupervised learning finds patterns in unlabeled data without predefined answers","Supervised learning requires a human teacher present; unsupervised runs on its own dedicated hardware","Supervised is for classification tasks only; unsupervised is for prediction and forecasting only","They are the same thing — supervised just means the model's training is monitored for quality"], correct: 0, exp: "Supervised: you show the model thousands of cat photos labeled 'cat' and 'not cat' — it learns the pattern. Unsupervised: you give it photos with no labels and it discovers natural groups on its own.", ex: "Spam filters are supervised (trained on labeled spam/not-spam emails). Customer segmentation is often unsupervised (algorithm finds natural behavior clusters in transaction data)." },
+      { q: "What is a neural network?", a: ["A system of interconnected layers of nodes (neurons) that learn patterns by adjusting weights through training","A type of database optimized for storing and retrieving AI model parameters","A hardware chip design specifically engineered for GPU-based computations","A programming language framework for writing machine learning algorithms"], correct: 0, exp: "A neural network is loosely inspired by the brain — layers of simple nodes that each do a small calculation. The connections between them have weights that adjust during training, gradually improving predictions.", ex: "An image classifier neural network: first layer detects edges, middle layers detect shapes, final layer combines them to recognize 'cat'. Each layer learns its own features." },
+    ],
+    intermediate: [
+      { q: "What is overfitting in machine learning?", a: ["When a model memorizes training data too well and performs poorly on new, unseen data","When a model consumes too much RAM and GPU memory during the training process","When training takes too long due to a dataset that is too large to fit in memory","When the model achieves accuracy above 99% across all training and test datasets"], correct: 0, exp: "Overfitting is like memorizing exam answers without understanding the subject — you ace the practice test but fail the real one because you haven't learned generalizable patterns.", ex: "A model trained on 100 dog photos might memorize those exact images and fail to recognize a new dog breed. Solution: more training data, regularization (dropout, L2), or cross-validation." },
+    ],
+    advanced: [
+      { q: "What is the attention mechanism in transformers, and why was it a breakthrough?", a: ["It allows models to weigh the relevance of all tokens in a sequence simultaneously, enabling long-range dependencies without sequential bottlenecks","It speeds up matrix multiplication operations specifically on Nvidia GPU tensor cores","It is a regularization technique that randomly drops neuron connections during training","It is the feed-forward sublayer that primarily stores factual knowledge in large language models"], correct: 0, exp: "Before attention, RNNs processed words one at a time and struggled with long-range context. Attention lets the model look at every word simultaneously and score how relevant each is to every other.", ex: "In 'The animal didn't cross the street because it was too tired', attention allows the model to link 'it' → 'animal' by attending to both words at once, rather than relying on a compressed hidden state." },
+    ]
+  },
+  "Help Desk": {
+    beginner: [
+      { q: "A user says 'the internet is down'. What is the best first troubleshooting step?", a: ["Determine scope: check if the issue affects one device or the entire network","Immediately replace the router with a new unit","Call the ISP directly without performing any local diagnostic checks","Reinstall the operating system and browser on the user's device"], correct: 0, exp: "Always narrow the scope first. Is one device affected, or all of them? This one question tells you whether to investigate the device, the router, or the ISP line.", ex: "If their laptop has no internet but their phone works fine on the same Wi-Fi, the problem is the laptop — not the network. Now you know where to focus." },
+      { q: "What does it mean when a device shows the IP address 169.254.x.x?", a: ["DHCP failed — the device assigned itself an APIPA address and cannot communicate outside the local network","The device is connected to a VPN and using a virtual network adapter","This is a valid public IP address assigned by the ISP","The device's DNS server is unreachable and needs to be reconfigured"], correct: 0, exp: "169.254.x.x is an APIPA (Automatic Private IP Addressing) address — Windows/Mac self-assigns this when DHCP fails. It's a dead giveaway that the device couldn't get an IP from the router.", ex: "Troubleshooting path: 169.254.x.x → DHCP problem → restart router → check DHCP server → manually assign IP as a temporary workaround." },
+    ],
+    intermediate: [
+      { q: "What is DHCP and what happens when it fails on a network?", a: ["DHCP auto-assigns IPs to devices; failure causes devices to get 169.254.x.x addresses (APIPA) and lose external network access","DHCP is a firewall protocol; failure causes the firewall to block all inbound traffic","DHCP manages DNS records; failure makes websites unreachable by name but not by IP","DHCP encrypts Wi-Fi connections; failure causes a security vulnerability in the wireless network"], correct: 0, exp: "DHCP is the automatic IP address dispenser. Without it, devices can't get a valid network config. The 169.254.x.x self-assigned address is the tell-tale sign — it only works for local link communication, not internet access.", ex: "Diagnosis: `ipconfig` shows 169.254.x.x → DHCP failed. Fix: restart the DHCP server (often the router), or manually set a static IP to restore connectivity immediately." },
+      { q: "A user cannot reach https://internal.company.com but can reach 10.10.5.20 (the same server). What is the likely cause?", a: ["DNS resolution failure — the hostname isn't resolving to the correct IP address","The web server's SSL certificate has expired on that specific hostname","The user's firewall is blocking HTTPS traffic to that specific domain","The server is down but its IP is cached from a previous successful connection"], correct: 0, exp: "If the IP works but the hostname doesn't, DNS is the culprit. The domain name isn't resolving, or is resolving to the wrong IP. Authentication and routing are fine since you can reach the IP directly.", ex: "Diagnostic: `nslookup internal.company.com` — if it returns the wrong IP or fails entirely, flush DNS (`ipconfig /flushdns`) and check the DNS server configuration." },
+    ],
+    advanced: [
+      { q: "How would you systematically diagnose intermittent packet loss across a WAN link?", a: ["Use extended ping + MTR/traceroute to identify which hop drops packets, then inspect interface error counters and physical layer signal quality","Simply restart the router since intermittent issues always resolve themselves without further investigation","Replace all network cables in sequence since packet loss is always caused by a physical layer problem","Upgrade the bandwidth — intermittent packet loss is always caused by circuit capacity saturation"], correct: 0, exp: "Intermittent packet loss requires systematic hop-by-hop elimination. MTR combines ping and traceroute, showing packet loss percentages at each hop to pinpoint exactly where the issue begins.", ex: "MTR shows 0% loss at hops 1-5 but 15% loss at hops 6+ → the problem is at or just before hop 6. Check: interface error counters, duplex mismatch, physical signal quality on that segment." },
+    ]
+  }
+};
+
+let state = {
+  fields: [],
+  mode: 'interview',
+  level: 'beginner',
+  questions: [],
+  current: 0,
+  correct: 0,
+  streak: 0,
+  bestStreak: 0,
+  answered: false,
+  wrongTopics: {}
+};
+
+function toggleField(el, field) {
+  const idx = state.fields.indexOf(field);
+  if (idx > -1) { state.fields.splice(idx, 1); el.className = 'tag unselected'; }
+  else { state.fields.push(field); el.className = 'tag selected'; }
+}
+
+function selectMode(m) {
+  state.mode = m;
+  ['interview','deep'].forEach(x => document.getElementById('mode-'+x).classList.toggle('selected', x === m));
+}
+
+function selectLevel(l) {
+  state.level = l;
+  ['beginner','intermediate','advanced'].forEach(x => document.getElementById('lvl-'+x).classList.toggle('selected', x === l));
+}
+
+function buildQuestions() {
+  const pool = [];
+  const fields = state.fields.length > 0 ? state.fields : Object.keys(QUESTIONS);
+  fields.forEach(field => {
+    const fd = QUESTIONS[field];
+    if (!fd) return;
+    const qs = (fd[state.level] || fd['beginner'] || []).map(q => ({...q, field}));
+    pool.push(...qs);
+  });
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(10, pool.length));
+}
+
+function startChallenge() {
+  state.questions = buildQuestions();
+  if (!state.questions.length) { state.fields = []; state.questions = buildQuestions(); }
+  state.current = 0; state.correct = 0; state.streak = 0; state.bestStreak = 0; state.wrongTopics = {};
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  state.answered = false;
+
+  document.getElementById('progress-fill').style.width = Math.round((state.current/total)*100)+'%';
+  document.getElementById('q-counter').textContent = 'Q '+(state.current+1)+'/'+total;
+  document.getElementById('q-category').textContent = q.field;
+  const diffEl = document.getElementById('q-difficulty');
+  diffEl.textContent = state.level.charAt(0).toUpperCase()+state.level.slice(1);
+  diffEl.className = 'badge badge-diff-'+state.level;
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('explanation-block').style.display = 'none';
+
+  const container = document.getElementById('answers-container');
+  container.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = ans;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.current];
+  const btns = document.querySelectorAll('.answer-btn');
+  const isCorrect = idx === q.correct;
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('reveal');
+    if (i === idx && !isCorrect) btn.classList.add('wrong');
+    if (i === idx && isCorrect) btn.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    state.streak = 0;
+    state.wrongTopics[q.field] = (state.wrongTopics[q.field] || 0) + 1;
+  }
+  document.getElementById('streak-count').textContent = state.streak;
+
+  if (state.mode === 'deep' || !isCorrect) {
+    document.getElementById('exp-text').textContent = q.exp;
+    const exBox = document.getElementById('exp-example');
+    if (q.ex) { exBox.style.display = 'block'; exBox.textContent = '→ ' + q.ex; }
+    else exBox.style.display = 'none';
+    document.getElementById('explanation-block').style.display = 'block';
+  } else {
+    setTimeout(nextQuestion, 900);
+  }
+}
+
+function explainMore() {
+  const q = state.questions[state.current];
+  const area = document.getElementById('study-guide-area');
+  const prompt = 'Explain "' + q.q + '" in more depth with real-world examples. Correct answer: ' + q.a[q.correct];
+  callClaude(prompt).then(text => {
+    area.style.display = 'block';
+    area.innerHTML = '<strong style="display:block;margin-bottom:6px;color:#1e3a8a;">📚 Deep dive</strong>' + text.replace(/\n/g, '<br>');
+  });
+}
+
+async function callClaude(userMessage) {
+  document.getElementById('btn-explain-more').textContent = 'Loading...';
+  document.getElementById('btn-explain-more').disabled = true;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are an IT instructor. Explain concepts in plain English with concrete real-world examples. Be concise but thorough. No markdown formatting.',
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+    const data = await resp.json();
+    return data.content?.[0]?.text || 'Unable to load explanation.';
+  } catch (e) {
+    return 'Could not load explanation. Please try again.';
+  } finally {
+    document.getElementById('btn-explain-more').textContent = 'Dig deeper ↗';
+    document.getElementById('btn-explain-more').disabled = false;
+  }
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  showScreen('results');
+  const total = state.questions.length;
+  const pct = Math.round((state.correct/total)*100);
+  document.getElementById('res-correct').textContent = state.correct+'/'+total;
+  document.getElementById('res-pct').textContent = pct+'%';
+  document.getElementById('res-streak').textContent = state.bestStreak;
+
+  let icon, title, subtitle;
+  if (pct >= 90) { icon='🏆'; title='Outstanding!'; subtitle='You are interview-ready. Consider advancing to the next difficulty level.'; }
+  else if (pct >= 70) { icon='⭐'; title='Solid performance!'; subtitle='A few gaps to close. Review the areas below and try again.'; }
+  else if (pct >= 50) { icon='💪'; title='Good effort!'; subtitle='You are building the foundation. Keep practicing and reviewing explanations.'; }
+  else { icon='🌱'; title='Keep at it!'; subtitle='Every expert started here. Read the explanations carefully and retry — you will improve fast.'; }
+
+  document.getElementById('result-icon').textContent = icon;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-subtitle').textContent = subtitle;
+
+  const insight = document.getElementById('res-topic-insight');
+  const weak = Object.entries(state.wrongTopics).sort((a,b) => b[1]-a[1]);
+  if (weak.length) {
+    const topics = weak.map(([t,n]) => t + ' (' + n + ' missed)').join(', ');
+    insight.innerHTML = '<p class="label">Focus areas to review</p><p style="font-size:14px;color:#374151;margin-top:4px;">'+topics+'</p>';
+  } else {
+    insight.innerHTML = '<p style="font-size:14px;color:#059669;">✅ Perfect score — no weak spots detected this round!</p>';
+  }
+  document.getElementById('study-guide-area').style.display = 'none';
+}
+
+function restartSame() {
+  state.questions = buildQuestions();
+  state.current = 0; state.correct = 0; state.streak = 0; state.bestStreak = 0; state.wrongTopics = {};
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function goSetup() { showScreen('setup'); }
+</script>
+</body>
+</html>

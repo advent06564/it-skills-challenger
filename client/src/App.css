@@ -1,0 +1,172 @@
+:root {
+  --bg-color: #121212;
+  --panel-bg: #1e1e1e;
+  --text-color: #e0e0e0;
+  --accent-color: #00bcd4;
+  --correct-color: #4caf50;
+  --incorrect-color: #f44336;
+  --border-color: #333;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  padding: 1rem 2rem;
+  background-color: #000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--accent-color);
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.scenario-panel {
+  flex: 1;
+  padding: 2rem;
+  border-right: 1px solid var(--border-color);
+  overflow-y: auto;
+  background-color: var(--bg-color);
+}
+
+.interaction-panel {
+  flex: 1;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--panel-bg);
+  overflow-y: auto;
+}
+
+.difficulty {
+  display: inline-block;
+  background: #333;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.data-box {
+  margin-top: 1.5rem;
+  background: #000;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.data-box h3 {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+  background: #222;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.data-box pre {
+  padding: 1rem;
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.9rem;
+  overflow-x: auto;
+  color: #00ff00; /* Terminal green */
+}
+
+.question-box {
+  background: #222;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 1.5rem 0;
+}
+
+.option {
+  padding: 1rem;
+  background: #333;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.option:hover {
+  background: #444;
+}
+
+.option.selected {
+  border-color: var(--accent-color);
+  background: #3a3a3a;
+}
+
+.option input {
+  margin-right: 10px;
+}
+
+button {
+  padding: 0.8rem 1.5rem;
+  background: var(--accent-color);
+  border: none;
+  border-radius: 4px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
+
+.feedback {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 8px;
+}
+
+.feedback.correct {
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid var(--correct-color);
+}
+
+.feedback.incorrect {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid var(--incorrect-color);
+}
+
+.feedback h4 {
+  margin-top: 0;
+}
+
+.loading, .error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.5rem;
+}
